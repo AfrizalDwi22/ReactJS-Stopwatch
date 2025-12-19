@@ -1,35 +1,55 @@
-import { useState } from 'react'
-import reactLogo from './assets/react.svg'
-import viteLogo from '/vite.svg'
+import { useState, useEffect } from 'react'
 import './App.css'
 
 function App() {
-  const [count, setCount] = useState(0)
+  const [time, setTime] = useState(0);
+  const [running, setRunning] = useState(false);
+
+  useEffect(() => {
+    let interval;
+    if (running) {
+      interval = setInterval(() => {
+        setTime((prevTime) => prevTime + 10);
+      }, 10);
+    } else if (!running) {
+      clearInterval(interval);
+    }
+    return () => clearInterval(interval);
+  }, [running]);
 
   return (
-    <>
-      <div>
-        <a href="https://vite.dev" target="_blank">
-          <img src={viteLogo} className="logo" alt="Vite logo" />
-        </a>
-        <a href="https://react.dev" target="_blank">
-          <img src={reactLogo} className="logo react" alt="React logo" />
-        </a>
+    <div className='min-h-screen flex flex-col items-center justify-center gap-4 bg-stone-800'>
+      <h1 className='text-2xl font-semibold pb-2 text-white'>Stopwatch</h1>
+      <div className='text-xl font-semibold text-white'>
+        <span>{('0' + Math.floor((time / 60000) % 60)).slice(-2)};</span>
+        <span>{('0' + Math.floor((time / 1000) % 60)).slice(-2)};</span>
+        <span>{('0' + ((time / 10) % 100)).slice(-2)};</span>
       </div>
-      <h1>Vite + React</h1>
-      <div className="card">
-        <button onClick={() => setCount((count) => count + 1)}>
-          count is {count}
+      <div className='flex gap-3 text-white'>
+        {running ? (
+          <button 
+          className='bg-blue-500 hover:bg-blue-600 text-black font-semibold px-5 py-2 rounded transition duration 200' 
+          onClick={()=>{setRunning(false)}}
+          >
+            Stop
+            </button>
+          ):(
+            <button 
+            className='bg-blue-500 hover:bg-blue-600 text-black font-semibold px-5 py-2 rounded transition duration 200' 
+            onClick={()=>{setRunning(true)}}
+            >
+              Start
+            </button>
+          )}
+        <button 
+        className='bg-red-600 hover:bg-red-700 text-black font-semibold px-5 py-2 rounded transition duration 200' 
+        onClick={()=>{setTime(0)}}
+        >
+          Reset
         </button>
-        <p>
-          Edit <code>src/App.jsx</code> and save to test HMR
-        </p>
       </div>
-      <p className="read-the-docs">
-        Click on the Vite and React logos to learn more
-      </p>
-    </>
-  )
+    </div>
+  );
 }
 
 export default App
